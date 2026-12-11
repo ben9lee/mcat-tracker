@@ -19,7 +19,10 @@ function App(){
  const notify=(s:string)=>{setToast(s);setTimeout(()=>setToast(''),2200)};
  const daysLeft=Math.max(0,Math.ceil((new Date(data.examDate+'T12:00:00').getTime()-new Date(today()+'T12:00:00').getTime())/86400000));
  const contentUnits=kaUnits.filter(u=>u.type==='content');
- const totalSubsections=contentUnits.reduce((n,u)=>n+(kaSubsections[u.id]?.length??0),0);\n const completedSubsections=data.completedSubsections??[];\n const completedSubsectionCount=completedSubsections.length;\n const completed=contentUnits.filter(u=>(kaSubsections[u.id]??[]).every((_,i)=>completedSubsections.includes(u.id+'-'+i))).length;
+ const totalSubsections=contentUnits.reduce((n,u)=>n+(kaSubsections[u.id]?.length??0),0);
+ const completedSubsections=data.completedSubsections??[];
+ const completedSubsectionCount=completedSubsections.length;
+ const completed=contentUnits.filter(u=>(kaSubsections[u.id]??[]).every((_,i)=>completedSubsections.includes(u.id+'-'+i))).length;
  const chapters=Object.entries(blueprintBooks).flatMap(([book,items])=>items.map((title,i)=>({id:book+'-'+i,book,title})));
  const chapterPct=chapters.length?Math.round(data.chapterDone.length/chapters.length*100):0;
  const tasksToday=data.tasks.filter(t=>t.date===today());
