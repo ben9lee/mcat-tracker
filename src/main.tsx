@@ -36,7 +36,7 @@ function App(){
  const completed=contentUnits.filter(u=>(kaSubsections[u.id]??[]).every((_,i)=>completedSubsections.includes(u.id+'-'+i))).length;
  const chapters=Object.entries(blueprintBooks).flatMap(([book,items])=>items.map((title,i)=>({id:book+'-'+i,book,title})));
  const chapterPct=chapters.length?Math.round(data.chapterDone.length/chapters.length*100):0;
- const tasksToday=data.tasks.filter(t=>t.date<=today());
+ const tasksToday=data.tasks.filter(t=>t.date===today());
  const tasksDone=tasksToday.filter(t=>t.done).length;
  const weekStart=dateAdd(today(),-((new Date().getDay()+6)%7));
  const weekTasks=data.tasks.filter(t=>t.date>=weekStart&&t.date<=dateAdd(weekStart,6));
@@ -53,7 +53,7 @@ function App(){
    const pendingSubsections=contentUnits.flatMap(u=>(kaSubsections[u.id]??[]).map((name,i)=>({unit:u,id:u.id+'-'+i,name}))).filter(x=>!completedSubsections.includes(x.id));
    const pendingChapters=chapters.filter(ch=>!data.chapterDone.includes(ch.id));
    let subsectionIndex=0,chapterIndex=0,calendarDay=0,studySession=0,guard=0;
-   while((subsectionIndex<pendingSubsections.length||chapterIndex<pendingChapters.length)&&guard<600){
+   while((subsectionIndex<pendingSubsections.length||chapterIndex<pendingChapters.length||dateAdd(today(),calendarDay)<=data.examDate)&&guard<600){
      const d=dateAdd(today(),calendarDay);
      generated.push({id:id(),date:d,title:'Anki reviews',detail:'Complete scheduled Anki reviews',kind:'anki',minutes:45,done:false});
      generated.push({id:id(),date:d,title:'Jack Westin CARS',detail:'Complete one passage and review your reasoning',kind:'cars',minutes:30,done:false});
