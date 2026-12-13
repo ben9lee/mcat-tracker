@@ -5,8 +5,8 @@ import {blueprintBooks, kaUnits, kaSubsections, aamcCategories} from './data';
 import './style.css';
 import PhaseWorkflows from './phase-workflows';
 
-type Task={id:string;date:string;title:string;detail:string;kind:string;done:boolean;minutes:number;unitId?:string;subsectionId?:string;chapterId?:string};
-type State={examDate:string;startDate:string;studyDays:number[];phase:string;tasks:Task[];completedUnits:string[];completedSubsections:string[];chapterDone:string[];practice:{date:string;source:string;topic:string;attempted:number;correct:number;minutes:number}[];notes:string;lastScheduleDate?:string;subsectionCompletedAt?:Record<string,string>};
+type Task={id:string;date:string;title:string;detail:string;kind:string;done:boolean;unitId?:string;subsectionId?:string;chapterId?:string};
+type State={examDate:string;startDate:string;studyDays:number[];phase:string;tasks:Task[];completedUnits:string[];completedSubsections:string[];chapterDone:string[];practice:{date:string;source:string;topic:string;attempted:number;correct:number}[];notes:string;lastScheduleDate?:string;subsectionCompletedAt?:Record<string,string>};
 const KEY='mcat-tracker-v1';
 const today=()=>new Date().toISOString().slice(0,10);
 const defaultState:State={examDate:'2027-05-29',startDate:today(),studyDays:[1,2,3,4,5,6],phase:'Content review',tasks:[],completedUnits:[],completedSubsections:[],chapterDone:[],practice:[],notes:''};
@@ -41,7 +41,7 @@ function App(){
  const tasksDone=tasksToday.filter(t=>t.done).length;
  const practiceTotal=data.practice.reduce((a,p)=>a+p.attempted,0),practiceCorrect=data.practice.reduce((a,p)=>a+p.correct,0);
  const overall=Math.round((completedSubsectionCount/totalSubsections*0.5+data.chapterDone.length/chapters.length*0.5)*100);
- const addTask=(title:string,date:string,kind='custom',minutes=30,detail='Personal task')=>setData(d=>({...d,tasks:[...d.tasks,{id:id(),date,title,kind,minutes,detail,done:false}]}));
+ const addTask=(title:string,date:string,kind='custom',detail='Personal task')=>setData(d=>({...d,tasks:[...d.tasks,{id:id(),date,title,kind,detail,done:false}]}));
  const toggleTask=(tid:string)=>setData(d=>{const task=d.tasks.find(t=>t.id===tid);if(!task)return d;const done=!task.done;return {...d,tasks:d.tasks.map(t=>t.id===tid?{...t,done}:t),completedSubsections:task.subsectionId?(done?[...new Set([...d.completedSubsections,task.subsectionId])]:d.completedSubsections.filter(x=>x!==task.subsectionId)):d.completedSubsections,subsectionCompletedAt:task.subsectionId?(done?{...(d.subsectionCompletedAt??{}),[task.subsectionId]:today()}:Object.fromEntries(Object.entries(d.subsectionCompletedAt??{}).filter(([k])=>k!==task.subsectionId))):d.subsectionCompletedAt,chapterDone:task.chapterId?(done?[...new Set([...d.chapterDone,task.chapterId])]:d.chapterDone.filter(x=>x!==task.chapterId)):d.chapterDone}});
  const generatePlan=()=>{
    const studyDays=data.studyDays.length?data.studyDays:[1,2,3,4,5,6];
@@ -51,15 +51,15 @@ function App(){
    let subsectionIndex=0,chapterIndex=0,calendarDay=0,guard=0;
    while((subsectionIndex<pendingSubsections.length||chapterIndex<pendingChapters.length||dateAdd(today(),calendarDay)<=data.examDate)&&guard<600){
      const d=dateAdd(today(),calendarDay);
-     generated.push({id:id(),date:d,title:'Anki reviews',detail:'Complete scheduled Anki reviews',kind:'anki',minutes:45,done:false});
-     generated.push({id:id(),date:d,title:'Jack Westin CARS',detail:'Complete one passage and review your reasoning',kind:'cars',minutes:30,done:false});
+     generated.push({id:id(),date:d,title:'Anki reviews',detail:'Complete scheduled Anki reviews',kind:'anki',done:false});
+     generated.push({id:id(),date:d,title:'Jack Westin CARS',detail:'Complete one passage and review your reasoning',kind:'cars',done:false});
      if(studyDays.includes(new Date(d+'T12:00:00').getDay())){
        for(let slot=0;slot<2&&subsectionIndex<pendingSubsections.length;slot++){
          const item=pendingSubsections[subsectionIndex++];
-         generated.push({id:id(),date:d,title:'Khan Academy: '+item.name,detail:'Complete this main subsection and mark it complete in Content Review.',kind:'khan',minutes:60,done:false,unitId:item.unit.id,subsectionId:item.id});
+         generated.push({id:id(),date:d,title:'Khan Academy: '+item.name,detail:'Complete this main subsection and mark it complete in Content Review.',kind:'khan',done:false,unitId:item.unit.id,subsectionId:item.id});
        }
-       if(chapterIndex<pendingChapters.length){const ch=pendingChapters[chapterIndex++];generated.push({id:id(),date:d,title:'Blueprint: '+ch.title,detail:ch.book+' · companion reading',kind:'blueprint',minutes:60,done:false,chapterId:ch.id});}
-       generated.push({id:id(),date:d,title:'Topic practice + review',detail:'Complete related practice questions and review every missed question.',kind:'practice',minutes:45,done:false});
+       if(chapterIndex<pendingChapters.length){const ch=pendingChapters[chapterIndex++];generated.push({id:id(),date:d,title:'Blueprint: '+ch.title,detail:ch.book+' · companion reading',kind:'blueprint',done:false,chapterId:ch.id});}
+       generated.push({id:id(),date:d,title:'Topic practice + review',detail:'Complete related practice questions and review every missed question.',kind:'practice',done:false});
      }
      calendarDay++;guard++;
    }
